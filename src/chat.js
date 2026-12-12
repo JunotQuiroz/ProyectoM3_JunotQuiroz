@@ -314,9 +314,9 @@ async function getAIResponse(message, history, mentorId) {
         body: JSON.stringify({
             message: message,
             mentorId: mentorId,
-            history: history.slice(-10).map(item => ({
+            history: history.map(item => ({
                 role: item.role,
-                text: item.text.slice(0, 12000)
+                text: item.text
             }))
         })
 
@@ -431,6 +431,7 @@ scrollToBottom();
         console.error("Error en el chat:", error);
 
         alert(
+            error.message ||
             "No fue posible obtener una respuesta. Inténtalo nuevamente."
         );
 

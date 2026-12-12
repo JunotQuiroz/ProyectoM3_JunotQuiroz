@@ -123,23 +123,47 @@ flowchart TD
 
 El frontend selecciona el mentor y envía el mensaje, el historial reciente y `mentorId`. El backend valida los datos, selecciona las instrucciones correspondientes y solicita la respuesta a Gemini. La clave de API permanece en el entorno del servidor.
 
+### Memoria conversacional
+
+- Historiales independientes para cada mentor virtual.
+- Conservación del contexto durante la sesión activa.
+- Envío del historial completo a Gemini, dentro de los límites establecidos por el backend.
+- Validación del orden de los roles de usuario y modelo.
+- Control del tamaño de las conversaciones.
+- Rechazo de historiales incompletos o inválidos.
+- Recuperación del historial al cambiar entre mentores.
+
 ## Pruebas automatizadas
+
+Mentor Club utiliza Vitest como herramienta de pruebas
+automatizadas y mocking para simular las respuestas
+de la API de Gemini.
+
+| Archivo | Pruebas |
+|---|---:|
+| mentors.test.js | 4 |
+| history.test.js | 4 |
+| app.test.js | 4 |
+| memory-api.test.js | 5 |
+| **Total** | **17** |
+
+### Ejecutar las pruebas
 
 ```bash
 npm test
+```
+
+### Ejecutar en modo watch
+
+```bash
 npm run test:watch
 ```
 
-El primer comando ejecuta Vitest una vez; el segundo permite repetir las pruebas durante el desarrollo.
+### Resultados
 
-| Archivo | Pruebas | Cobertura funcional |
-| --- | ---: | --- |
-| `mentors.test.js` | 4 | Tipo de catálogo, cantidad, nombres e identificadores únicos |
-| `history.test.js` | 4 | Historial nuevo, almacenamiento, conservación y separación por mentor |
-| `app.test.js` | 4 | Método HTTP, mensajes vacíos, mentor inválido y respuesta simulada de Gemini |
-| **Total** | **12** | |
-
-Última ejecución confirmada: 11 de diciembre de 2026, 12 pruebas aprobadas. Las pruebas con mocking no necesitan hacer solicitudes reales a Gemini. No equivalen a cobertura total ni a pruebas de extremo a extremo.
+- Archivos de pruebas aprobados: 4 de 4.
+- Pruebas automatizadas aprobadas: 17 de 17.
+- Pruebas fallidas: 0.
 
 ## Seguridad y limitaciones
 

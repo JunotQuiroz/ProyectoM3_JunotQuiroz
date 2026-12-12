@@ -63,17 +63,31 @@ const {
     // Validar el historial de conversación
 
 if (!Array.isArray(history) ||
-    history.length > 10 ||
     history.length % 2 !== 0 ||
     !history.every((item, index) =>
         item?.role === (index % 2 === 0 ? "user" : "model") &&
         typeof item.text === "string" &&
         item.text.trim() !== "" &&
-        item.text.length <= (item.role === "user" ? 2000 : 12000)
+        (item.role !== "user" || item.text.length <= 2000)
     )) {
 
     return res.status(400).json({
         error: "Historial de conversación inválido"
+    });
+
+}
+
+// Limitar el tamaño total sin recortar el historial
+
+const totalLength = history.reduce(
+    (total, item) => total + item.text.length,
+    userMessage.length
+);
+
+if (totalLength > 100000) {
+
+    return res.status(413).json({
+        error: "La conversación alcanzó el límite de longitud. Inicia una nueva sesión."
     });
 
 }
