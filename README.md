@@ -4,6 +4,13 @@
 
 Plataforma educativa de mentoría virtual con inteligencia artificial, desarrollada por Junot Eduardo Quiroz Castillo como Proyecto Integrador del Módulo 3 del Bootcamp Full Stack Web Development de Henry (2026).
 
+## Aplicación desplegada
+
+Mentor Club se encuentra disponible en producción
+mediante Vercel.
+
+[Acceder a Mentor Club](https://mentor-club-nu.vercel.app)
+
 ## Objetivo
 
 Acercar el conocimiento, la innovación y el pensamiento empresarial a estudiantes, profesionales y emprendedores mediante conversaciones con mentores virtuales especializados. El proyecto es un MVP académico, no un servicio profesional de asesoría.
