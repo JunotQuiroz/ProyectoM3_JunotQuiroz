@@ -31,7 +31,7 @@ Acercar el conocimiento, la innovación y el pensamiento empresarial a estudiant
 - Chat integrado con Google Gemini mediante una función serverless.
 - Personalidades de IA seleccionadas y validadas en el backend mediante `mentorId`.
 - Historial conversacional independiente por mentor mediante `Map` y arreglos de mensajes; se conserva en memoria durante la sesión, no en una base de datos.
-- Contexto reciente limitado a cinco intercambios para controlar el tamaño de la petición.
+- Envío del historial completo de cada mentor a Gemini dentro de los límites de tamaño y validación establecidos por el backend.
 - Indicador de análisis, manejo de errores y desplazamiento interno de mensajes.
 - Campo multilínea: Enter para enviar y Shift + Enter para insertar saltos de línea.
 - Diseño responsive con navegación adaptable para teléfonos, tablets y escritorio.
@@ -64,11 +64,13 @@ mentor-club/
 ├── tests/
 │   ├── app.test.js        # Backend
 │   ├── history.test.js    # Historial conversacional
-│   └── mentors.test.js    # Catálogo de mentores
+│   ├── mentors.test.js    # Catálogo de mentores
+│   └── memory-api.test.js # Historial enviado a Gemini y validación de límites
 ├── .env.example           # Plantilla de configuración
 ├── .gitignore
 ├── package.json
 ├── package-lock.json
+├── vercel.json            # Configuración de despliegue y rutas SPA
 └── README.md
 ```
 
@@ -121,7 +123,7 @@ flowchart TD
     F --> B
 ```
 
-El frontend selecciona el mentor y envía el mensaje, el historial reciente y `mentorId`. El backend valida los datos, selecciona las instrucciones correspondientes y solicita la respuesta a Gemini. La clave de API permanece en el entorno del servidor.
+El frontend selecciona el mentor y envía el mensaje, el historial completo del mentor dentro de los límites permitidos y `mentorId`. El backend valida los datos, selecciona las instrucciones correspondientes y solicita la respuesta a Gemini. La clave de API permanece en el entorno del servidor.
 
 ### Memoria conversacional
 
@@ -146,6 +148,8 @@ de la API de Gemini.
 | app.test.js | 4 |
 | memory-api.test.js | 5 |
 | **Total** | **17** |
+
+![Pruebas](docs/screenshots/pruebas.png)
 
 ### Ejecutar las pruebas
 
@@ -175,9 +179,73 @@ npm run test:watch
 
 ## Despliegue
 
-El proyecto está preparado para utilizar Vercel. Antes del despliegue definitivo se deberán configurar las variables de entorno en Vercel, verificar las rutas de la SPA y comprobar el funcionamiento de la función serverless en el entorno publicado.
+Mentor Club está desplegado en Vercel en el entorno de producción. El archivo `vercel.json` define el proceso de compilación, el directorio de salida y las reglas de reescritura necesarias para la navegación SPA.
 
-URL pública: pendiente de despliegue definitivo.
+### Procedimiento de despliegue
+
+1. Instala las dependencias con `npm ci` y verifica las pruebas con `npm test`.
+2. Inicia sesión en Vercel y vincula el proyecto desde su directorio raíz, si todavía no está vinculado.
+3. En la configuración del proyecto en Vercel, registra `GEMINI_API_KEY` y `GEMINI_MODEL` como variables de entorno del servidor para Production y, si se utiliza, Preview. No incluyas credenciales reales en el repositorio.
+4. Ejecuta el despliegue desde la raíz del proyecto:
+
+```bash
+npx vercel deploy --prod --logs
+```
+
+5. Comprueba que Vercel indique `Ready` y abra la URL pública asignada al proyecto.
+6. Verifica la navegación entre `/home`, `/chat` y `/about`, la recarga directa de las rutas, los controles Atrás y Adelante, y la comunicación con Gemini a través de `/api/functions`.
+
+Para revisar los cambios sin actualizar producción, se puede ejecutar `npx vercel deploy --logs` en un proyecto que ya tiene un despliegue de producción.
+
+**URL pública:** [https://mentor-club-nu.vercel.app](https://mentor-club-nu.vercel.app)
+
+## Capturas de pantalla
+
+### Dashboard — Versión de escritorio
+
+![Dashboard de Mentor Club](docs/screenshots/dashboard.png)
+
+### Asesoría virtual — Elon Musk
+
+![Chat con Elon Musk](docs/screenshots/elon.png)
+
+### Asesoría virtual — Tony Stark
+
+![Chat con Tony Stark](docs/screenshots/tony.png)
+
+### Asesoría virtual — Bruce Wayne
+
+![Chat con Bruce Wayne](docs/screenshots/bruce.png)
+
+### Sección Somos — Versión de escritorio
+
+![Sección Somos](docs/screenshots/about.png)
+
+### Diseño responsive — Smartphone
+
+La interfaz de Mentor Club se adapta a dispositivos móviles,
+permitiendo acceder a los mentores virtuales y consultar
+la información de la plataforma.
+
+<p align="center">
+  <img src="docs/screenshots/dashboard-responsive.png" alt="Dashboard responsive" width="320">
+  <img src="docs/screenshots/about-responsive.png" alt="Sección Somos responsive" width="320">
+</p>
+
+## Registro del uso de inteligencia artificial en el desarrollo
+
+Durante el desarrollo de Mentor Club se utilizó ChatGPT como herramienta de asistencia técnica y aprendizaje, además de Google Gemini como motor de inteligencia artificial de la aplicación.
+
+| Etapa | Uso de IA durante el desarrollo | Verificación realizada |
+| --- | --- | --- |
+| Planeación y arquitectura | Organización del proyecto, división en módulos y explicación de conceptos. | Revisión de la estructura y seguimiento de avances mediante Git. |
+| HTML, CSS y diseño responsive | Propuestas de código, ajustes de interfaz y explicación de Flexbox, media queries y dimensiones adaptables. | Revisión visual en distintas resoluciones. |
+| JavaScript y navegación SPA | Asistencia en la implementación y explicación de eventos, History API, arreglos y funciones. | Pruebas funcionales de navegación y comprobaciones de sintaxis. |
+| Integración con Gemini | Diseño de prompts por mentor, manejo asíncrono y configuración de la función serverless. | Conversaciones de prueba y revisión de las variables de entorno. |
+| Memoria conversacional | Asistencia para implementar historiales independientes, enviar el contexto y validar roles y tamaño. | Pruebas de conversación y pruebas automatizadas. |
+| Testing y seguridad | Propuestas de pruebas con Vitest, mocking, validación de peticiones y revisión de avisos de dependencias. | Ejecución de 17 pruebas automatizadas y revisión de auditoría npm. |
+| Documentación y despliegue | Asistencia en la elaboración del README, configuración de Vercel y revisión contra los requisitos académicos. | Revisión del autor, respaldo en GitHub y despliegue en producción. |
+
 
 ## Estado y próximos pasos
 
@@ -186,7 +254,9 @@ URL pública: pendiente de despliegue definitivo.
 - [x] Memoria conversacional por mentor.
 - [x] Pruebas automatizadas y optimización responsive.
 - [ ] Integración de la API bursátil.
-- [ ] Despliegue definitivo y verificación de rutas.
+- [x] Despliegue en producción mediante Vercel.
+- [ ] Verificación final de la versión publicada tras los últimos cambios.
+- [ ] Incorporación de capturas de pantalla de la aplicación.
 - [ ] Revisión final de la rúbrica de Henry.
 
 ## Uso responsable de IA
