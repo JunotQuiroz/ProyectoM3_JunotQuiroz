@@ -255,9 +255,7 @@ Durante el desarrollo de Mentor Club se utilizó ChatGPT como herramienta de asi
 - [x] Pruebas automatizadas y optimización responsive.
 - [ ] Integración de la API bursátil.
 - [x] Despliegue en producción mediante Vercel.
-- [ ] Verificación final de la versión publicada tras los últimos cambios.
-- [ ] Incorporación de capturas de pantalla de la aplicación.
-- [ ] Revisión final de la rúbrica de Henry.
+- [x] Verificación final de la versión publicada tras los últimos cambios.
 
 ## Uso responsable de IA
 
