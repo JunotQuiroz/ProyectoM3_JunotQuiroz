@@ -1269,8 +1269,8 @@ select:disabled {
     /* Encabezado principal */
 
     .app-header {
-        justify-content: flex-start;
-    }
+    justify-content: center;
+}
 
     .brand {
         width: 168px;
@@ -1897,21 +1897,33 @@ select:disabled {
    ======================================== */
 
 #message-input {
-    min-height: 64px;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+
+    height: 44px;
+    min-height: 44px;
     max-height: 120px;
 
+    padding: 8px 12px;
     border-radius: 16px;
 
     font-family: inherit;
+    font-size: 16px;
     line-height: 1.5;
 
     resize: none;
-    overflow-y: auto;
+    overflow-y: hidden;
 
     box-sizing: border-box;
 }
 
+#message-input::placeholder {
+    font-size: 14px;
+}
+
 .chat-form {
+    min-width: 0;
     align-items: end;
 }
 
@@ -1920,4 +1932,174 @@ select:disabled {
 .message-user .message-text {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+}
+
+/* ========================================
+   MENÚ DESPLEGABLE DE PREGUNTAS SUGERIDAS
+   ======================================== */
+
+/* Contenedor del encabezado */
+
+.chat-header-group {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-sm);
+}
+
+.chat-header-info {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Botón de preguntas sugeridas */
+
+.suggestions-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+
+    min-width: 52px;
+    min-height: 44px;
+    padding: 6px;
+
+    flex-shrink: 0;
+
+    background-color: var(--color-surface);
+    color: var(--color-secondary);
+
+    border: 1px solid var(--color-secondary);
+    border-radius: var(--radius-md);
+
+    cursor: pointer;
+}
+
+.suggestions-toggle:hover,
+.suggestions-toggle[aria-expanded="true"] {
+    background-color: #FFF0E5;
+}
+
+/* Rotación de la flecha */
+
+.suggestions-chevron {
+    transition: transform 0.2s ease;
+}
+
+.suggestions-toggle[aria-expanded="true"]
+.suggestions-chevron {
+    transform: rotate(180deg);
+}
+
+/* Menú desplegable: Smartphone y Tablet */
+
+.chat-header-group .suggested-questions {
+    display: none;
+
+    position: absolute;
+    top: 100%;
+    right: 8px;
+    left: 8px;
+
+    z-index: 20;
+
+    max-height: min(240px, 40dvh);
+    overflow-y: auto;
+
+    padding: var(--spacing-md);
+
+    background-color: var(--color-surface);
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+/* Mostrar el menú */
+
+.chat-header-group .suggested-questions.is-open {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+/* Título del menú */
+
+.suggestions-title {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--color-text);
+
+    margin: 0 0 4px;
+}
+
+/* Preguntas dentro del menú */
+
+.chat-header-group .suggestion-button {
+    width: 100%;
+    text-align: left;
+}
+
+/* Accesibilidad: movimiento reducido */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .suggestions-chevron {
+        transition: none;
+    }
+
+}
+
+/* ========================================
+   PREGUNTAS SUGERIDAS EN DESKTOP
+   ======================================== */
+
+@media (min-width: 1280px) {
+
+    .chat-header-group {
+        display: contents;
+    }
+
+    .suggestions-toggle,
+    .suggestions-title {
+        display: none;
+    }
+
+    .chat-header-group .suggested-questions,
+    .chat-header-group .suggested-questions.is-open {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+
+        position: static;
+
+        max-height: none;
+        overflow: visible;
+
+        padding: var(--spacing-sm)
+                 var(--spacing-md);
+
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+
+        order: 1;
+    }
+
+    .chat-header-group .suggestion-button {
+        width: auto;
+        text-align: center;
+    }
+
+    .chat-form {
+        order: 2;
+    }
+
 }

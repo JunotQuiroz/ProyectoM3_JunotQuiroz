@@ -220,16 +220,109 @@
         <!-- Panel del chat -->
         <article id="chat-panel" class="chat-panel">
 
-            <!-- Encabezado del chat -->
-            <header class="chat-header">
+            <!-- Encabezado y preguntas sugeridas del chat -->
 
-                <h3 id="chat-mentor-name">Elon Musk</h3>
+<div class="chat-header-group">
 
-                <p class="chat-status">
-                    Mentor virtual · Simulación IA
-                </p>
+    <header class="chat-header">
 
-            </header>
+        <div class="chat-header-info">
+
+            <h3 id="chat-mentor-name">Elon Musk</h3>
+
+            <p class="chat-status">
+                Mentor virtual · Simulación IA
+            </p>
+
+        </div>
+
+        <!-- Botón de preguntas sugeridas -->
+
+        <button
+            type="button"
+            id="suggestions-toggle"
+            class="suggestions-toggle"
+            aria-label="Preguntas sugeridas"
+            aria-controls="suggested-questions"
+            aria-expanded="false"
+            title="Preguntas sugeridas"
+        >
+
+            <!-- Burbuja de conversación -->
+
+            <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+            >
+                <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5
+                    9 9 0 0 1-4-.9L3 21l1.9-5.5
+                    a9 9 0 0 1-.9-4A8.5 8.5 0 0 1
+                    12.5 3a8.5 8.5 0 0 1 8.5 8.5Z"/>
+
+                <path d="M10 9a2.5 2.5 0 1 1 4 2
+                    c-1.5 1-1.5 1.5-1.5 2"/>
+
+                <circle cx="12.5" cy="16" r=".5"/>
+            </svg>
+
+            <!-- Flecha desplegable -->
+
+            <svg
+                class="suggestions-chevron"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+            >
+                <path d="m6 9 6 6 6-6"/>
+            </svg>
+
+        </button>
+
+    </header>
+
+    <!-- Preguntas sugeridas -->
+
+    <div
+        id="suggested-questions"
+        class="suggested-questions"
+    >
+
+        <p class="suggestions-title">
+            Preguntas sugeridas
+        </p>
+
+        <button
+            type="button"
+            class="suggestion-button"
+            data-suggestion="¿Cómo consigo inversión?"
+        >
+            ¿Cómo consigo inversión?
+        </button>
+
+        <button
+            type="button"
+            class="suggestion-button"
+            data-suggestion="¿Cómo valido mi idea?"
+        >
+            ¿Cómo valido mi idea?
+        </button>
+
+    </div>
+
+</div>
 
             <!-- Historial de conversación -->
 <div id="chat-messages" class="chat-messages">
@@ -250,24 +343,6 @@
                hidden>
             </p>
 
-            <!-- Preguntas sugeridas -->
-            <div class="suggested-questions">
-
-                <button type="button"
-                        class="suggestion-button"
-                        data-suggestion="¿Cómo consigo inversión?">
-                    ¿Cómo consigo inversión?
-                </button>
-
-                <button type="button"
-                        class="suggestion-button"
-                        type="button"
-                        data-suggestion="¿Cómo valido mi idea?">
-                    ¿Cómo valido mi idea?
-                </button>
-
-            </div>
-
             <!-- Formulario de mensajes -->
             <form id="chat-form" class="chat-form">
 
@@ -280,7 +355,7 @@
     name="message"
     placeholder="Escribe un mensaje..."
     autocomplete="off"
-    rows="2"
+    rows="1"
     required
     disabled
 ></textarea>

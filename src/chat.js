@@ -30,6 +30,15 @@ const suggestionButtons = document.querySelectorAll(
     "[data-suggestion]"
 );
 
+// Menú desplegable de preguntas sugeridas
+
+const suggestionsToggle = document.getElementById(
+    "suggestions-toggle"
+);
+
+const suggestionsPanel = document.getElementById(
+    "suggested-questions"
+);
 
 // 2. Crear mensaje del usuario
 
@@ -342,6 +351,54 @@ async function getAIResponse(message, history, mentorId) {
 
 let isSending = false;
 
+// ========================================
+// Ajuste automático del campo de escritura
+// ========================================
+
+function resizeMessageInput() {
+
+    if (!messageInput || !messageInput.clientWidth) {
+        return;
+    }
+
+    const minHeight = 44;
+    const maxHeight = 120;
+
+    // Restablecer el tamaño inicial
+
+    messageInput.style.overflowY = "hidden";
+    messageInput.style.height = `${minHeight}px`;
+
+    // Si está vacío, conservar la altura inicial
+
+    if (messageInput.value === "") {
+        return;
+    }
+
+    // Calcular la altura del contenido
+
+    const borderHeight =
+        messageInput.offsetHeight -
+        messageInput.clientHeight;
+
+    const contentHeight =
+        messageInput.scrollHeight + borderHeight;
+
+    const newHeight = Math.min(
+        Math.max(contentHeight, minHeight),
+        maxHeight
+    );
+
+    // Aplicar la altura calculada
+
+    messageInput.style.height = `${newHeight}px`;
+
+    // Activar el desplazamiento interno
+
+    messageInput.style.overflowY =
+        contentHeight > maxHeight ? "auto" : "hidden";
+
+}
 
 async function handleMessageSubmit(event) {
 
@@ -384,6 +441,8 @@ const history = getMentorHistory(mentorId);
     // 5. Limpiar el formulario
 
     messageInput.value = "";
+
+    resizeMessageInput();
 
     // 6. Desplazar inmediatamente el historial
 
@@ -458,6 +517,90 @@ scrollToBottom();
 }
 
 // ========================================
+// Menú desplegable de preguntas sugeridas
+// ========================================
+
+// Cerrar el menú
+
+function closeSuggestions() {
+
+    if (!suggestionsToggle || !suggestionsPanel) {
+        return;
+    }
+
+    suggestionsPanel.classList.remove("is-open");
+
+    suggestionsToggle.setAttribute(
+        "aria-expanded",
+        "false"
+    );
+
+}
+
+// Configurar el menú desplegable
+
+function setupSuggestionsMenu() {
+
+    if (!suggestionsToggle || !suggestionsPanel) {
+        return;
+    }
+
+    // Abrir o cerrar mediante el botón
+
+    suggestionsToggle.addEventListener("click", () => {
+
+        const isOpen =
+            suggestionsPanel.classList.toggle("is-open");
+
+        suggestionsToggle.setAttribute(
+            "aria-expanded",
+            String(isOpen)
+        );
+
+    });
+
+    // Cerrar al presionar fuera del menú
+
+    document.addEventListener("click", (event) => {
+
+        if (
+            !suggestionsToggle.contains(event.target) &&
+            !suggestionsPanel.contains(event.target)
+        ) {
+
+            closeSuggestions();
+
+        }
+
+    });
+
+    // Cerrar mediante la tecla Escape
+
+    document.addEventListener("keydown", (event) => {
+
+        if (
+            event.key === "Escape" &&
+            suggestionsToggle.getAttribute(
+                "aria-expanded"
+            ) === "true"
+        ) {
+
+            closeSuggestions();
+
+            suggestionsToggle.focus();
+
+        }
+
+    });
+
+    // Restablecer el menú al cambiar de resolución
+
+    window.matchMedia("(min-width: 1280px)")
+        .addEventListener("change", closeSuggestions);
+
+}
+
+// ========================================
 // Actualizar las preguntas sugeridas
 // ========================================
 
@@ -486,6 +629,8 @@ function updateSuggestions(mentor) {
 }
 // Configurar preguntas sugeridas
 
+// Configurar preguntas sugeridas
+
 function setupSuggestions() {
 
     suggestionButtons.forEach((button) => {
@@ -493,6 +638,8 @@ function setupSuggestions() {
         button.addEventListener("click", () => {
 
             const suggestion = button.dataset.suggestion;
+
+            closeSuggestions();
 
             messageInput.value = suggestion;
 
@@ -564,9 +711,13 @@ export function setChatMentor(mentor) {
 
     }
 
-    updateSuggestions(mentor);
+    closeSuggestions();
 
-    renderConversation();
+updateSuggestions(mentor);
+
+renderConversation();
+
+requestAnimationFrame(resizeMessageInput);
 
 }
 
@@ -586,11 +737,31 @@ export function initChat() {
 
     sendButton.disabled = false;
 
-    setupSuggestions();
+    setupSuggestionsMenu();
+
+setupSuggestions();
 
     // Escuchar el envío del formulario
 
     chatForm.addEventListener("submit", handleMessageSubmit);
+
+    // Ajustar la altura mientras el usuario escribe
+
+messageInput.addEventListener(
+    "input",
+    resizeMessageInput
+);
+
+// Recalcular al cambiar la resolución
+
+window.addEventListener(
+    "resize",
+    resizeMessageInput
+);
+
+// Establecer la altura inicial
+
+resizeMessageInput();
 
     // Enviar con Enter y permitir saltos de línea
 

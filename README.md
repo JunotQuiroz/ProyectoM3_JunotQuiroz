@@ -246,6 +246,8 @@ Durante el desarrollo de Mentor Club se utilizó ChatGPT como herramienta de asi
 | Testing y seguridad | Propuestas de pruebas con Vitest, mocking, validación de peticiones y revisión de avisos de dependencias. | Ejecución de 17 pruebas automatizadas y revisión de auditoría npm. |
 | Documentación y despliegue | Asistencia en la elaboración del README, configuración de Vercel y revisión contra los requisitos académicos. | Revisión del autor, respaldo en GitHub y despliegue en producción. |
 
+https://chatgpt.com/share/6b1f2fe4-68a0-83e8-b795-a91b4ca29779
+
 
 ## Estado y próximos pasos
 
