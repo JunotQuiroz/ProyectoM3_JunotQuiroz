@@ -12,8 +12,9 @@ import {
     afterEach
 } from "vitest";
 
-import handler from "../api/stocks.js";
-
+import handler, {
+    clearStockCache
+} from "../api/stocks.js";
 
 // 1. Simulación de la respuesta HTTP
 
@@ -55,6 +56,7 @@ const massiveResponse = {
 // 3. Configuración de las pruebas
 
 beforeEach(() => {
+     clearStockCache();
 
     vi.stubEnv(
         "MASSIVE_API_KEY",
@@ -237,5 +239,134 @@ describe("API bursátil de Mentor Club", () => {
             .toHaveBeenCalled();
 
     });
+
+    // PRUEBA 6: Reutilización de caché
+
+it("Reutiliza los datos de la caché vigente", async () => {
+
+    const req = {
+        method: "GET",
+        query: {
+            ticker: "TSLA"
+        }
+    };
+
+    const firstResponse = createResponse();
+    const secondResponse = createResponse();
+
+    await handler(req, firstResponse);
+    await handler(req, secondResponse);
+
+    expect(firstResponse.status)
+        .toHaveBeenCalledWith(200);
+
+    expect(secondResponse.status)
+        .toHaveBeenCalledWith(200);
+
+    expect(fetch)
+        .toHaveBeenCalledTimes(1);
+
+    expect(secondResponse.json.mock.calls[0][0])
+        .toEqual(firstResponse.json.mock.calls[0][0]);
+
+});
+
+// PRUEBA 7: Caducidad de caché
+
+it("Consulta Massive cuando caduca la caché", async () => {
+
+    const startTime = 1000000;
+
+    const clock = vi.spyOn(Date, "now")
+        .mockReturnValue(startTime);
+
+    const req = {
+        method: "GET",
+        query: {
+            ticker: "TSLA"
+        }
+    };
+
+    const firstResponse = createResponse();
+
+    await handler(req, firstResponse);
+
+    expect(firstResponse.status)
+        .toHaveBeenCalledWith(200);
+
+    expect(fetch)
+        .toHaveBeenCalledTimes(1);
+
+    clock.mockReturnValue(
+        startTime + 899999
+    );
+
+    const cachedResponse = createResponse();
+
+    await handler(req, cachedResponse);
+
+    expect(cachedResponse.status)
+        .toHaveBeenCalledWith(200);
+
+    expect(fetch)
+        .toHaveBeenCalledTimes(1);
+
+    clock.mockReturnValue(
+        startTime + 900000
+    );
+
+    const expiredResponse = createResponse();
+
+    await handler(req, expiredResponse);
+
+    expect(expiredResponse.status)
+        .toHaveBeenCalledWith(200);
+
+    expect(fetch)
+        .toHaveBeenCalledTimes(2);
+
+});
+
+// PRUEBA 8: No almacenar errores
+
+it("No almacena respuestas fallidas en caché", async () => {
+
+    fetch.mockRejectedValueOnce(
+        new Error("Error de conexión")
+    );
+
+    const req = {
+        method: "GET",
+        query: {
+            ticker: "TSLA"
+        }
+    };
+
+    const firstResponse = createResponse();
+    const secondResponse = createResponse();
+    const thirdResponse = createResponse();
+
+    await handler(req, firstResponse);
+
+    expect(firstResponse.status)
+        .toHaveBeenCalledWith(502);
+
+    await handler(req, secondResponse);
+
+    expect(secondResponse.status)
+        .toHaveBeenCalledWith(200);
+
+    await handler(req, thirdResponse);
+
+    expect(thirdResponse.status)
+        .toHaveBeenCalledWith(200);
+
+    expect(fetch)
+        .toHaveBeenCalledTimes(2);
+
+    expect(thirdResponse.json.mock.calls[0][0])
+        .toEqual(secondResponse.json.mock.calls[0][0]);
+
+});
 
 });

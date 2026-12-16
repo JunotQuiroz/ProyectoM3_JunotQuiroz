@@ -6,6 +6,18 @@
 
 const ALLOWED_TICKERS = ["TSLA"];
 
+// Configuración de caché bursátil
+
+const CACHE_TTL = 15 * 60 * 1000;
+
+const stockCache = new Map();
+
+// Limpiar caché para pruebas automatizadas
+
+export function clearStockCache() {
+    stockCache.clear();
+}
+
 export default async function handler(req, res) {
 
     // 1. Validar método HTTP
@@ -46,6 +58,21 @@ export default async function handler(req, res) {
 
     }
 
+    // 3.1. Consultar caché bursátil
+
+const cachedStock = stockCache.get(ticker);
+
+if (cachedStock) {
+
+    if (Date.now() < cachedStock.expiresAt) {
+
+        return res.status(200).json(cachedStock.data);
+
+    }
+
+    stockCache.delete(ticker);
+
+}
     // 4. Construir URL
 
     const url =
@@ -102,25 +129,36 @@ export default async function handler(req, res) {
             ? (change / stock.o) * 100
             : null;
 
-        // 9. Entregar respuesta al frontend
+        // 9. Normalizar información bursátil
 
-        return res.status(200).json({
-            ticker: ticker,
-            company: "Tesla",
-            currency: "USD",
-            open: stock.o,
-            close: stock.c,
-            high: stock.h,
-            low: stock.l,
-            volume: stock.v,
-            change: Number(change.toFixed(2)),
-            changePercent: changePercent === null
-                ? null
-                : Number(changePercent.toFixed(2)),
-            timestamp: stock.t,
-            source: "Massive",
-            dataType: "previous-session"
-        });
+const stockData = {
+    ticker: ticker,
+    company: "Tesla",
+    currency: "USD",
+    open: stock.o,
+    close: stock.c,
+    high: stock.h,
+    low: stock.l,
+    volume: stock.v,
+    change: Number(change.toFixed(2)),
+    changePercent: changePercent === null
+        ? null
+        : Number(changePercent.toFixed(2)),
+    timestamp: stock.t,
+    source: "Massive",
+    dataType: "previous-session"
+};
+
+// 10. Guardar información en caché
+
+stockCache.set(ticker, {
+    data: stockData,
+    expiresAt: Date.now() + CACHE_TTL
+});
+
+// 11. Entregar respuesta al frontend
+
+return res.status(200).json(stockData);
 
     } catch (error) {
 
