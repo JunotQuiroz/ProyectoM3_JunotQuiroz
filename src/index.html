@@ -482,43 +482,80 @@
 
     </section>
 
-    <!-- Información bursátil -->
-    <section id="stock-panel" class="stock-panel">
 
-        <h3>Valor de acciones</h3>
+<!-- Información bursátil -->
+<section id="stock-panel" class="stock-panel">
 
-        <label for="company-select">
-            Seleccionar empresa
-        </label>
+    <h3>Valor de acciones</h3>
 
-        <select id="company-select"
-                class="company-select"
-                disabled>
+    <label for="company-select">
+        Seleccionar empresa
+    </label>
 
-            <option value="TSLA">Tesla Inc.</option>
+    <select id="company-select"
+            class="company-select"
+            disabled>
+        <option value="TSLA">Tesla Inc.</option>
+    </select>
 
-        </select>
+    <p id="stock-symbol" class="stock-symbol">
+        TSLA · Precio de cierre
+    </p>
 
-        <p id="stock-symbol" class="stock-symbol">
-            TSLA
-        </p>
+    <p id="stock-price" class="stock-price">
+        — USD
+    </p>
 
-        <p id="stock-price" class="stock-price">
-            — USD
-        </p>
+    <p id="stock-change" class="stock-change">
+        Sin datos disponibles
+    </p>
 
-        <p id="stock-change" class="stock-change">
-            Sin datos disponibles
-        </p>
+    <p id="stock-status"
+       class="stock-status"
+       role="status">
+        Datos de la sesión anterior
+    </p>
 
-        <!-- Contenedor de la futura gráfica -->
-        <div id="stock-chart" class="stock-chart">
+    <dl class="stock-summary">
 
-            <p>Información bursátil pendiente.</p>
-
+        <div>
+            <dt>Apertura</dt>
+            <dd id="stock-open">—</dd>
         </div>
 
-    </section>
+        <div>
+            <dt>Máximo</dt>
+            <dd id="stock-high">—</dd>
+        </div>
+
+        <div>
+            <dt>Mínimo</dt>
+            <dd id="stock-low">—</dd>
+        </div>
+
+        <div>
+            <dt>Volumen</dt>
+            <dd id="stock-volume">—</dd>
+        </div>
+
+    </dl>
+
+    <p id="stock-date" class="stock-status"></p>
+
+    <p class="stock-status">
+        Fuente: Massive · Variación desde la apertura
+    </p>
+
+    <button
+        id="stock-retry"
+        class="stock-retry"
+        type="button"
+        hidden
+    >
+        Reintentar
+    </button>
+
+</section>
 
 </article>
 
