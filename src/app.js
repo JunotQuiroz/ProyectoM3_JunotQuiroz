@@ -6,6 +6,8 @@ import { mentors } from "./mentors.js";
 
 import { renderMentorProfile } from "./profile.js";
 
+import { loadStockPanel } from "./stock-panel.js";
+
 // Mentor seleccionado actualmente
 
 let selectedMentor = mentors[0];
@@ -81,7 +83,20 @@ const views = {
 // 5. Mostrar la vista correspondiente
 // ========================================
 
-function showView(route) {
+function syncStockPanel() {
+
+    if (
+        window.location.pathname === "/chat" &&
+        !chatView.hidden &&
+        !profilePanel.hidden &&
+        selectedMentor.id === "elon-musk"
+    ) {
+
+        void loadStockPanel();
+
+    }
+
+}function showView(route) {
 
     // Comprobar que la ruta exista
 
@@ -102,6 +117,8 @@ function showView(route) {
     // Actualizar el menú de navegación
 
     updateNavigation(route);
+
+    syncStockPanel();
 
 }
 
@@ -376,6 +393,8 @@ function showConsultationTab(tab) {
         profilePanel.hidden = tab !== "profile";
 
     }
+
+    syncStockPanel();
 
     // Actualizar el estado de los botones
 
